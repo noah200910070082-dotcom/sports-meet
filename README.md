@@ -12,7 +12,7 @@
   <img src="https://img.shields.io/badge/数据库-SQL.js(SQLite)-lightgrey?style=flat-square">
   <img src="https://img.shields.io/badge/AI审核-DeepSeek_V4_Pro+豆包-purple?style=flat-square">
   <img src="https://img.shields.io/badge/安全-7层防护-red?style=flat-square">
-  <img src="https://img.shields.io/badge/版本-v4.0.0-orange?style=flat-square">
+  <img src="https://img.shields.io/badge/版本-v4.0.1-orange?style=flat-square">
 </p>
 
 <p align="center">
@@ -211,18 +211,24 @@
 | sql.js | 浏览器端 SQLite 引擎 |
 | jsonwebtoken | JWT 令牌签发与验证 |
 | bcryptjs | 密码哈希（10轮加盐） |
-
-## ☁️ 云数据库
-
-- 已提供本地 SQLite 到云端 PostgreSQL 的迁移脚本
-- 已提供云端连通性检查脚本与 JSON 备份脚本
-- 已提供服务启动时的本地数据库自动快照备份
-- 详细步骤见 `docs/cloud-database.md`
 | multer | 文件上传（头像/论坛图片/附件） |
 | helmet | HTTP 安全头 |
 | express-rate-limit | API 速率限制 |
 | svg-captcha | 图形验证码生成 |
 | xlsx | Excel 导入导出 |
+
+---
+
+## ☁️ 云数据库
+
+项目默认使用本地 SQLite，同时支持迁移到云端 PostgreSQL（Neon / Supabase / Railway 等）：
+
+- 本地 SQLite → 云端 PostgreSQL 迁移脚本：`npm run db:cloud:migrate`
+- 云端连通性检查：`npm run db:cloud:check`
+- 云端 JSON 备份：`npm run db:cloud:backup`
+- 服务启动时自动创建本地数据库快照备份
+
+在 `.env` 中配置 `DATABASE_URL` 后即可启用云端模式。详细步骤见 `docs/cloud-database.md`。
 
 ---
 
@@ -301,36 +307,54 @@
 sports-meet/
 ├── server.js                   # Express 入口（CSP/Helmet/CORS/限流/静态服务）
 ├── package.json                # 项目配置与依赖
+├── .env.example                # 环境变量模板
+├── config/
+│   └── cloudDatabase.js        # 云端 PostgreSQL 连接配置
+├── lib/
+│   └── prisma.js               # Prisma 客户端封装
+├── prisma/                     # Prisma schema（云数据库迁移用）
 ├── database/
-│   ├── init.js                 # SQLite 初始化 + 14张表 + 种子数据（628学生/20项目/1884报名/1884成绩）
+│   ├── init.js                 # SQLite 初始化 + 14张表 + 种子数据
 │   └── sports_meet.db          # SQLite 数据库文件（即时持久化）
 ├── middleware/
 │   └── auth.js                 # JWT 认证中间件 + 角色权限校验
 ├── utils/
-│   └── notify.js               # 站内通知推送工具
+│   ├── notify.js               # 站内通知推送工具
+│   ├── accessControl.js        # 统一权限体系（UAP）
+│   ├── contentModeration.js    # AI 内容审核（DeepSeek + 豆包）
+│   ├── resultEntry.js          # 成绩录入与自动排名
+│   └── sportGroupOrder.js      # 运动组排序
 ├── routes/
 │   ├── auth.js                 # 登录/注册/验证码/密码重置/快捷登录
 │   ├── public.js               # 公共API（赛事查询/成绩公示/公告浏览）
 │   ├── admin.js                # 管理员API（仪表盘/用户/赛事/报名/赛程/成绩/公告/日志）
 │   ├── student.js              # 学生API（报名/个人中心/通知/头像/成绩/赛程）
+│   ├── teacher.js              # 教师端API（workspace / workflow）
+│   ├── gallery.js              # 精彩瞬间API（公共 + 管理）
 │   └── forum.js                # 论坛API（帖子/回覆/点赞/收藏/举报/审核）+ AI助手路由
+├── scripts/
+│   ├── generate-full-demo-db.js    # 生成完整演示数据库
+│   ├── cloud-db-check.js           # 云端连通性检查
+│   ├── cloud-db-backup.js          # 云端 JSON 备份
+│   ├── migrate-local-db-to-cloud.js # 本地→云端迁移
+│   └── db-cleanup.js               # 数据库清理
 ├── public/
 │   ├── index.html              # SPA 主页面
 │   ├── css/
-│   │   └── style.css           # 全局样式（~1160行，响应式，3D效果，灯箱）
+│   │   └── style.css           # 全局样式（响应式，3D效果，灯箱）
 │   ├── js/
 │   │   ├── app.js              # 路由导航/弹窗/Toast/搜索/好友/倒计时/下拉刷新
 │   │   ├── api.js              # API 封装层（认证/公共/管理/学生/论坛/AI）
 │   │   ├── auth.js             # 登录注册交互
-│   │   ├── admin.js            # 管理后台（8个功能标签）
+│   │   ├── admin.js            # 管理后台（多功能标签）
 │   │   ├── student.js          # 学生个人中心
 │   │   ├── forum.js            # 论坛前端 + 图片上传预览 + 全屏灯箱 + AI聊天
 │   │   └── interactions.js     # ScrollReveal/自定义光标/回顶/计数器/涟漪
 │   └── uploads/
 │       ├── avatars/            # 用户头像
 │       └── forum/              # 论坛上传图片
-├── ppt_v2.js                   # PPT 生成脚本 v2（10页）
-├── ppt_v3.js                   # PPT 生成脚本 v3（31页 Google 风格）
+├── docs/                       # 详细文档（云数据库/权限迭代等）
+├── test_all.js                 # 全量接口测试
 └── README.md
 ```
 
@@ -338,19 +362,40 @@ sports-meet/
 
 ## 🚀 快速开始
 
+### 环境要求
+
+- **Node.js** ≥ 18（推荐 20 LTS 及以上）
+- **npm** ≥ 9
+
 ```bash
 # 克隆仓库
-git clone https://github.com/linjie20091027-a11y/sports-meet.git
+git clone https://github.com/noah200910070082-dotcom/sports-meet.git
 cd sports-meet
 
 # 安装依赖
 npm install
 
+# 配置环境变量（复制模板后按需修改）
+cp .env.example .env      # Windows PowerShell: Copy-Item .env.example .env
+
 # 启动服务器
-node server.js
+npm start
 ```
 
 浏览器访问 **`http://localhost:3000`**
+
+> 首次启动会自动初始化 SQLite 数据库并创建管理员账号，控制台会打印访问地址与默认账号。
+
+### 常用命令
+
+| 命令 | 说明 |
+|------|------|
+| `npm start` | 启动服务器（默认端口 3000） |
+| `npm run test:all` | 运行全量接口测试 |
+| `npm run db:generate:demo` | 生成完整演示数据库 |
+| `npm run db:cloud:check` | 检查云端数据库连通性 |
+| `npm run db:cloud:migrate` | 本地 SQLite 迁移到云端 PostgreSQL |
+| `npm run db:cloud:backup` | 云端数据库 JSON 备份 |
 
 ### 默认账号
 
