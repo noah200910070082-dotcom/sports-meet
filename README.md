@@ -23,6 +23,12 @@
   <img src="https://img.shields.io/badge/审核-DeepSeek+豆包双引擎-ff69b4?style=flat-square">
 </p>
 
+<p align="center">
+  <a href="https://noah200910070082-dotcom.github.io/sports-meet/">
+    <img src="https://img.shields.io/badge/🌐在线演示-点击打开-A80000?style=for-the-badge" alt="在线演示">
+  </a>
+</p>
+
 ---
 
 ## 目录
