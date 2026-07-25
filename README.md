@@ -2,6 +2,8 @@
   <img src="https://img.shields.io/badge/濠江中學-運動會管理系統-A80000?style=for-the-badge&logo=school">
 </p>
 
+<h3 align="center">🌐 <a href="https://noah200910070082-dotcom.github.io/sports-meet/">https://noah200910070082-dotcom.github.io/sports-meet/</a></h3>
+
 <h1 align="center">🏅 第三十届田径运动会管理系统</h1>
 <h3 align="center">澳门濠江中学 · 全流程数位化管理平台</h3>
 
